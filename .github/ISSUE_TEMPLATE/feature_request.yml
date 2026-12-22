@@ -1,0 +1,23 @@
+name: Feature Request
+description: Suggest a new feature or improvement for RaySteal.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Summary
+      description: Clearly describe what you would like added or improved.
+    validations:
+      required: true
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Why This Helps Servers
+      description: Describe the problem it solves or how players/admins would use it.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Suggested Config / Commands (Optional)

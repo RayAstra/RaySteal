@@ -1,0 +1,24 @@
+name: Support Question
+description: Ask for help configuring or troubleshooting RaySteal.
+title: "[Support]: "
+labels: ["question"]
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: RaySteal, Server & Minecraft Version
+      placeholder: "RaySteal 2.0, Paper 1.21.11, Java 21"
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: What Do You Need Help With?
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Relevant Config Snippet (Optional)
+      description: Remove any passwords or private details.
+      render: yaml

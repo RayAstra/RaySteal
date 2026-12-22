@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RaySteal — Lifesteal Core for Minecraft Paper &amp; Folia</title>
+  <meta name="description" content="Configurable Lifesteal plugin for Paper and Folia 1.21–26.4.1 with custom hearts, tiered crafting, paginated revive menus, anti-farm protection, combat log, leaderboards, bounties, and SQL/YAML storage." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="RaySteal — Lifesteal Core for Minecraft" />
+  <meta property="og:description" content="Steal hearts. Craft. Revive. Configurable Lifesteal plugin for Paper and Folia 1.21–26.4.1." />
+  <meta property="og:url" content="https://rayastra.github.io/RaySteal/" />
+  <meta property="og:image" content="https://rayastra.github.io/RaySteal/assets/banner.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="RaySteal — Lifesteal Core for Minecraft" />
+  <meta name="twitter:description" content="Steal hearts. Craft. Revive. Configurable Lifesteal plugin for Paper and Folia 1.21–26.4.1." />
+  <meta name="twitter:image" content="https://rayastra.github.io/RaySteal/assets/banner.png" />
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <style>
+    :root {
+      --bg: #0c090b;
+      --surface: #141013;
+      --surface-2: #1b1519;
+      --border: #2c2227;
+      --text: #efe9ec;
+      --muted: #a699a0;
+      --accent: #c81d37;
+      --accent-bright: #f04b5e;
+      --accent-soft: rgba(200, 29, 55, 0.16);
+      --gold: #d4a857;
+      --gold-soft: rgba(212, 168, 87, 0.12);
+      --ok: #3fb950;
+      --ok-soft: rgba(63, 185, 80, 0.12);
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background:
+        radial-gradient(920px 440px at 50% -100px, rgba(200, 29, 55, 0.2), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: #ff7b8b; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(12, 9, 11, 0.86);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      image-rendering: pixelated;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 14px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    .hero {
+      padding: 56px 0 44px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-family: var(--mono);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .badge.ok {
+      border-color: rgba(63, 185, 80, 0.35);
+      background: var(--ok-soft);
+      color: #6ee787;
+    }
+
+    .badge.accent {
+      border-color: rgba(200, 29, 55, 0.45);
+      background: var(--accent-soft);
+      color: #ff99a5;
+    }
+
+    .badge.gold {
+      border-color: rgba(212, 168, 87, 0.38);
+      background: var(--gold-soft);
+      color: #f0cf88;
+    }
+
+    h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      margin: 0 0 14px;
+    }
+
+    .subtitle {
+      font-size: 17.5px;
+      color: var(--muted);
+      max-width: 720px;
+      margin: 0 0 24px;
+    }
+
+    .cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-2);
+      border-color: #4a353e;
+      text-decoration: none;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn.primary:hover {
+      background: #a8182e;
+      border-color: #a8182e;
+    }
+
+    .banner-frame {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    .banner-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    section {
+      padding: 38px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    h2 {
+      font-size: 22px;
+      letter-spacing: -0.015em;
+      margin: 0 0 8px;
+    }
+
+    .section-lead {
+      color: var(--muted);
+      font-size: 15px;
+      margin: 0 0 22px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--surface-2);
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #ffd6dc;
+    }
+
+    pre {
+      margin: 0;
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: #100b0e;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.55;
+      color: #ebe2e6;
+    }
+
+    ol.steps {
+      margin: 0 0 18px;
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+
+    ol.steps li { margin-bottom: 6px; }
+
+    .note {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(212, 168, 87, 0.3);
+      background: var(--gold-soft);
+      color: #f0d7a0;
+      font-size: 13.5px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .faq-item {
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .faq-item h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+
+    .faq-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 44px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .nav-links a.hide-sm { display: none; }
+      .hero { padding-top: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#top">
+        <img src="assets/icon.png" alt="RaySteal logo" width="28" height="28" />
+        <span>RaySteal</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#versions">Versions</a>
+        <a href="#commands">Commands</a>
+        <a class="hide-sm" href="#setup">Setup</a>
+        <a class="hide-sm" href="#placeholders">Placeholders</a>
+        <a href="https://github.com/RayAstra/RaySteal/releases">Releases</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="hero" style="border-top: none;">
+      <div class="hero-grid">
+        <div>
+          <div class="badges">
+            <span class="badge accent">v2.0 (Beta)</span>
+            <span class="badge ok">Paper &amp; Folia</span>
+            <span class="badge">Minecraft 1.21 – 26.4.1</span>
+            <span class="badge gold">All Rights Reserved</span>
+          </div>
+          <h1>Steal hearts. Craft. Revive.</h1>
+          <p class="subtitle">
+            RaySteal is a configurable Lifesteal plugin for Paper and Folia servers with custom heart items,
+            visual 3x3 crafting recipes, paginated revive menus, anti-farm protection, leaderboards, and
+            automatic YAML or SQL storage.
+          </p>
+          <div class="cta">
+            <a class="btn primary" href="https://github.com/RayAstra/RaySteal/releases">Download Releases</a>
+            <a class="btn" href="#setup">Quick Setup</a>
+            <a class="btn" href="https://github.com/RayAstra/RaySteal/issues">Report an Issue</a>
+            <a class="btn" href="https://github.com/RayAstra/RaySteal/discussions">Discussions</a>
+          </div>
+        </div>
+        <div class="banner-frame">
+          <img src="assets/banner.png" alt="RaySteal banner showing a pixel heart, crafting table, and Revival Totem" />
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2>Features</h2>
+      <p class="section-lead">Everything needed to run a polished Lifesteal SMP without bloat or hard dependencies.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Heart Stealing &amp; Limits</h3>
+          <p>Configurable gain/loss amounts, <code>GAIN_HEARTS</code>, <code>DROP_HEART</code>, or <code>NONE</code> modes, half-heart precision, indirect kill attribution, and max-health drops.</p>
+        </div>
+        <div class="card">
+          <h3>Elimination Modes</h3>
+          <p>Choose <code>GHOST</code> (default), <code>BAN</code> (timed or permanent with auto-unban on revive), or <code>SPECTATOR</code>, with configurable ghost effects and blocked commands.</p>
+        </div>
+        <div class="card">
+          <h3>Paginated Revive Menu</h3>
+          <p>Revive eliminated teammates with a clean paginated skull menu, online/offline status, elimination time, and an optional confirmation screen.</p>
+        </div>
+        <div class="card">
+          <h3>Visual 3x3 Recipe Menu</h3>
+          <p>Players can inspect every enabled shaped crafting recipe directly in-game via <code>/rs recipe</code>, including optional tiered hearts.</p>
+        </div>
+        <div class="card">
+          <h3>Tiered &amp; Custom Hearts</h3>
+          <p>Customize Heart and Revival Totem materials, MiniMessage/hex names, lore, glow, and optional custom model data. Includes optional <code>greater</code> and <code>mythic</code> tiers.</p>
+        </div>
+        <div class="card">
+          <h3>Anti-Farm &amp; Fair Play</h3>
+          <p>Built-in pair cooldown, hourly kill cap, and same-IP blocking. Optional combat-log punishment, newbie grace period, bounties, and disabled worlds.</p>
+        </div>
+        <div class="card">
+          <h3>Admin &amp; Leaderboard GUIs</h3>
+          <p>Open <code>/rs admin</code> for live status and quick controls, and <code>/rs top gui</code> to browse top hearts, kills, stolen hearts, and revives.</p>
+        </div>
+        <div class="card">
+          <h3>YAML, SQLite &amp; MySQL</h3>
+          <p>Safe atomic YAML storage by default with automatic backups and corruption protection, plus optional SQLite and MySQL backends.</p>
+        </div>
+        <div class="card">
+          <h3>Multi-Language &amp; Soft Hooks</h3>
+          <p>Built-in English (<code>en</code>) and Spanish (<code>es</code>) with MiniMessage support. Optional soft hooks for PlaceholderAPI, Vault, and WorldGuard.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="versions">
+      <h2>Supported Versions &amp; Software</h2>
+      <p class="section-lead">Single JAR verified on 17 Paper releases and 2 Folia releases.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Minecraft Versions</th>
+              <th>Java Required</th>
+              <th>Verified Server Software</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>1.21</code>, <code>1.21.1</code>, <code>1.21.3</code> – <code>1.21.10</code></td>
+              <td>Java 21</td>
+              <td>Paper</td>
+              <td>All releases verified</td>
+            </tr>
+            <tr>
+              <td><code>1.21.11</code></td>
+              <td>Java 21</td>
+              <td>Paper, Folia</td>
+              <td>Folia scheduler verified</td>
+            </tr>
+            <tr>
+              <td><code>26.1.1</code>, <code>26.1.2</code>, <code>26.2</code>, <code>26.4</code>, <code>26.4.1</code></td>
+              <td>Java 25</td>
+              <td>Paper</td>
+              <td>All releases verified</td>
+            </tr>
+            <tr>
+              <td><code>26.3</code></td>
+              <td>Java 25</td>
+              <td>Paper, Folia</td>
+              <td>Folia scheduler verified</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">
+        <strong>Note:</strong> Minecraft <code>1.21.2</code> and <code>26.1</code> are excluded because PaperMC does not provide builds for those releases. Use <strong>Java 21</strong> on <code>1.21</code>–<code>1.21.11</code> and <strong>Java 25</strong> on <code>26.1.1</code>–<code>26.4.1</code>.
+      </div>
+    </section>
+
+    <section id="commands">
+      <h2>Commands &amp; Permissions</h2>
+      <p class="section-lead">Main command: <code>/raysteal</code> (aliases: <code>/rs</code>, <code>/lifesteal</code>).</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Command</th>
+              <th>Description</th>
+              <th>Permission</th>
+              <th>Default</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>/rs help</code></td><td>Show available commands</td><td><code>raysteal.use</code></td><td>Everyone</td></tr>
+            <tr><td><code>/rs hearts [player]</code></td><td>Check your or another player's hearts</td><td><code>raysteal.hearts</code> / <code>.others</code></td><td>Everyone</td></tr>
+            <tr><td><code>/rs withdraw &lt;amount&gt;</code></td><td>Withdraw hearts as physical items</td><td><code>raysteal.withdraw</code></td><td>Everyone</td></tr>
+            <tr><td><code>/rs recipe</code></td><td>Open the visual 3x3 recipe menu</td><td><code>raysteal.recipe</code></td><td>Everyone</td></tr>
+            <tr><td><code>/rs stats [player]</code></td><td>View kills, deaths, stolen, lost, and streak</td><td><code>raysteal.stats</code></td><td>Everyone</td></tr>
+            <tr><td><code>/rs top [hearts|kills|stolen|revives|gui]</code></td><td>View leaderboards in chat or GUI</td><td><code>raysteal.top</code></td><td>Everyone</td></tr>
+            <tr><td><code>/rs pay &lt;player&gt; &lt;amount&gt;</code></td><td>Send hearts to another online player</td><td><code>raysteal.pay</code></td><td>Everyone</td></tr>
+            <tr><td><code>/rs bounty [list|set|cancel]</code></td><td>View or manage heart bounties</td><td><code>raysteal.bounty</code></td><td>Everyone</td></tr>
+            <tr><td><code>/rs grace [status|off]</code></td><td>Check or waive your newbie grace period</td><td><code>raysteal.grace</code></td><td>Everyone</td></tr>
+            <tr><td><code>/rs version</code></td><td>Show plugin and server platform info</td><td><code>raysteal.use</code></td><td>Everyone</td></tr>
+            <tr><td><code>/rs admin</code></td><td>Open the admin dashboard GUI</td><td><code>raysteal.admin.gui</code></td><td>OP</td></tr>
+            <tr><td><code>/rs reload</code></td><td>Validate and reload config &amp; language files</td><td><code>raysteal.admin.reload</code></td><td>OP</td></tr>
+            <tr><td><code>/rs giveheart &lt;player&gt; &lt;amt&gt; [tier]</code></td><td>Give heart items</td><td><code>raysteal.admin.giveheart</code></td><td>OP</td></tr>
+            <tr><td><code>/rs giverevive &lt;player&gt; &lt;amt&gt;</code></td><td>Give Revival Totems</td><td><code>raysteal.admin.giverevive</code></td><td>OP</td></tr>
+            <tr><td><code>/rs sethearts / addhearts / removehearts</code></td><td>Modify a player's hearts</td><td><code>raysteal.admin.*</code></td><td>OP</td></tr>
+            <tr><td><code>/rs revive &lt;player&gt;</code></td><td>Revive an eliminated player</td><td><code>raysteal.admin.revive</code></td><td>OP</td></tr>
+            <tr><td><code>/rs reviveall confirm</code></td><td>Revive all eliminated players</td><td><code>raysteal.admin.reviveall</code></td><td>OP</td></tr>
+            <tr><td><code>/rs eliminate &lt;player&gt; [reason]</code></td><td>Manually eliminate a player</td><td><code>raysteal.admin.eliminate</code></td><td>OP</td></tr>
+            <tr><td><code>/rs reset &lt;player&gt; confirm</code></td><td>Reset hearts and stats to defaults</td><td><code>raysteal.admin.reset</code></td><td>OP</td></tr>
+            <tr><td><code>/rs eliminated [page]</code></td><td>List eliminated players</td><td><code>raysteal.admin.eliminated</code></td><td>OP</td></tr>
+            <tr><td><code>/rs setdeathloc</code> / <code>cleardeathloc</code></td><td>Set or clear elimination respawn location</td><td><code>raysteal.admin.setdeathloc</code></td><td>OP</td></tr>
+            <tr><td><code>/rs backup</code></td><td>Create a manual data backup</td><td><code>raysteal.admin.backup</code></td><td>OP</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">
+        <strong>Bypass permissions (default <code>false</code>):</strong>
+        <code>raysteal.bypass.antifarm</code>, <code>raysteal.bypass.cooldown</code>,
+        <code>raysteal.bypass.combatlog</code>, <code>raysteal.bypass.disabledworlds</code>,
+        <code>raysteal.bypass.limit</code>.
+      </div>
+    </section>
+
+    <section id="setup">
+      <h2>Quick Setup</h2>
+      <p class="section-lead">Works out of the box with zero required dependencies.</p>
+      <ol class="steps">
+        <li>Download <code>RaySteal-2.0+mc1.21-26.4.1.jar</code> from <a href="https://github.com/RayAstra/RaySteal/releases">Releases</a>.</li>
+        <li>Drop the JAR into your server's <code>plugins/</code> folder and start the server.</li>
+        <li>Customize <code>plugins/RaySteal/config.yml</code> and <code>lang/en.yml</code> (or switch <code>language: "es"</code>).</li>
+        <li>Apply changes safely with <code>/rs reload</code>.</li>
+      </ol>
+      <pre><code># Minimal starter snippet (plugins/RaySteal/config.yml)
+language: "en"
+storage:
+  type: "YAML"          # YAML, SQLITE, or MYSQL
+kill-action:
+  mode: "GAIN_HEARTS"   # GAIN_HEARTS, DROP_HEART, or NONE
+  gain-amount: 1.0
+  lose-amount: 1.0
+elimination:
+  mode: "GHOST"         # GHOST, BAN, or SPECTATOR
+anti-farm:
+  enabled: true
+combat-log:
+  enabled: false        # set true to punish combat disconnects
+bounties:
+  enabled: false        # set true to enable /rs bounty</code></pre>
+      <div class="note">
+        <strong>Upgrading from v1.0.1?</strong> Back up <code>plugins/RaySteal/</code> first. Existing <code>config.yml</code>, <code>messages.yml</code>, and <code>eliminated_players.yml</code> migrate automatically into the new format with backups saved under <code>plugins/RaySteal/backups/</code>.
+      </div>
+    </section>
+
+    <section id="placeholders">
+      <h2>PlaceholderAPI Placeholders</h2>
+      <p class="section-lead">Available automatically when PlaceholderAPI is installed.</p>
+      <div class="pills">
+        <code>%raysteal_hearts%</code>
+        <code>%raysteal_hearts_formatted%</code>
+        <code>%raysteal_max_hearts%</code>
+        <code>%raysteal_min_hearts%</code>
+        <code>%raysteal_kills%</code>
+        <code>%raysteal_deaths%</code>
+        <code>%raysteal_hearts_stolen%</code>
+        <code>%raysteal_hearts_lost%</code>
+        <code>%raysteal_revives%</code>
+        <code>%raysteal_times_revived%</code>
+        <code>%raysteal_streak%</code>
+        <code>%raysteal_best_streak%</code>
+        <code>%raysteal_eliminated%</code>
+        <code>%raysteal_eliminated_count%</code>
+        <code>%raysteal_bounty%</code>
+        <code>%raysteal_grace%</code>
+        <code>%raysteal_combat_time%</code>
+        <code>%raysteal_top_hearts_name_1%</code>
+        <code>%raysteal_top_hearts_value_1%</code>
+        <code>%raysteal_top_kills_name_1%</code>
+        <code>%raysteal_top_kills_value_1%</code>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2>FAQ</h2>
+      <div class="grid">
+        <div class="faq-item">
+          <h3>Does RaySteal support Folia?</h3>
+          <p>Yes. RaySteal declares <code>folia-supported: true</code> and is verified on Folia <code>1.21.11</code> and <code>26.3</code>.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Are any extra plugins required?</h3>
+          <p>No. PlaceholderAPI, Vault, and WorldGuard are all optional soft integrations.</p>
+        </div>
+        <div class="faq-item">
+          <h3>What happens if I make a typo in config.yml?</h3>
+          <p><code>/rs reload</code> validates YAML and numeric limits before applying and keeps your previous working settings if an error is found.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Where do I report bugs or exploits?</h3>
+          <p>Open a bug report on <a href="https://github.com/RayAstra/RaySteal/issues">GitHub Issues</a>, or report security/duplication issues privately in the <a href="https://github.com/RayAstra/RaySteal/security/advisories/new">Security tab</a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <span>Copyright &copy; 2026 Ray (RayAstra). <strong>All Rights Reserved.</strong></span>
+      <div class="footer-links">
+        <a href="https://github.com/RayAstra/RaySteal">GitHub</a>
+        <a href="https://github.com/RayAstra/RaySteal/releases">Releases</a>
+        <a href="https://github.com/RayAstra/RaySteal/issues">Issues</a>
+        <a href="https://github.com/RayAstra/RaySteal/discussions">Discussions</a>
+        <a href="https://github.com/RayAstra/RaySteal/blob/main/CHANGELOG.md">Changelog</a>
+        <a href="https://github.com/RayAstra/RaySteal/blob/main/LICENSE">License</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

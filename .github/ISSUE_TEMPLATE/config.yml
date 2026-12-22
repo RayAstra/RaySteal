@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: RaySteal Documentation
+    url: https://rayastra.github.io/RaySteal/
+    about: Features, versions, commands, permissions, and setup guide.
+  - name: Community Discussions
+    url: https://github.com/RayAstra/RaySteal/discussions
+    about: Ask general questions, share configs, and discuss ideas.
+  - name: Security Reports
+    url: https://github.com/RayAstra/RaySteal/security/advisories/new
+    about: Report duplication exploits or security issues privately.
